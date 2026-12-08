@@ -16,6 +16,7 @@ namespace render {
 	RenderLayer::RenderLayer(bgfx::ViewId view)
 		: m_View(view)
 	{
+		bgfx::setViewMode(m_View, bgfx::ViewMode::Sequential);
 	}
 
 	bgfx::VertexLayout& RenderLayer::Layout()

@@ -19,6 +19,9 @@ namespace application {
 		constexpr int kMapWidth = 12;
 		constexpr int kMapHeight = 8;
 
+		constexpr size_t kFloorLayer = 0;
+		constexpr size_t kUnitLayer = 1;
+
 		constexpr render::Rectf kUvFloor{ 0.0f, 0.0f, 0.5f, 0.5f };
 		constexpr render::Rectf kUvWall{ 0.5f, 0.0f, 0.5f, 0.5f };
 		constexpr render::Rectf kUvHero{ 0.0f, 0.5f, 0.5f, 0.5f };
@@ -53,9 +56,11 @@ namespace application {
 		, m_SpriteProgram(render::ShaderProgram::Load("vs_sprite", "fs_sprite"))
 		, m_TextureSampler("s_texColor", bgfx::UniformType::Sampler)
 		, m_TestAtlas(render::Texture::LoadFromFile(core::AssetPath("textures/test_atlas.png")))
-		, m_WorldLayer(render::Renderer::kMainView)
+		, m_Scene(render::Renderer::kMainView)
 	{
-		m_Camera.SetZoom(kCameraZoom);
+		m_Scene.AddLayer("floor");
+		m_Scene.AddLayer("units");
+		m_Scene.GetCamera().SetZoom(kCameraZoom);
 	}
 
 	App::~App() = default;
@@ -84,22 +89,26 @@ namespace application {
 		const uint32_t width = m_Renderer.Width();
 		const uint32_t height = m_Renderer.Height();
 
-		m_Camera.CenterOn(kMapWidth * kTileSize * 0.5f, kMapHeight * kTileSize * 0.5f, width, height);
-		m_Camera.Apply(render::Renderer::kMainView, width, height);
+		m_Scene.GetCamera().CenterOn(kMapWidth * kTileSize * 0.5f, kMapHeight * kTileSize * 0.5f, width, height);
 
 		const bgfx::TextureHandle atlas = m_TestAtlas.Handle();
+		render::RenderLayer& floor = m_Scene.GetLayer(kFloorLayer);
+		render::RenderLayer& units = m_Scene.GetLayer(kUnitLayer);
 
-		m_WorldLayer.Begin();
+		m_Scene.BeginLayers();
+
+		units.Draw({ atlas, tileRect(3, 3), kUvHero });
+		units.Draw({ atlas, tileRect(7, 4), kUvSlime });
+		units.Draw({ atlas, tileRect(8, 2), kUvSlime, { 255, 120, 120, 255 } });
+
 		for (int y = 0; y < kMapHeight; ++y) {
 			for (int x = 0; x < kMapWidth; ++x) {
 				const bool isWall = x == 0 || y == 0 || x == kMapWidth - 1 || y == kMapHeight - 1;
-				m_WorldLayer.Draw({ atlas, tileRect(x, y), isWall ? kUvWall : kUvFloor });
+				floor.Draw({ atlas, tileRect(x, y), isWall ? kUvWall : kUvFloor });
 			}
 		}
-		m_WorldLayer.Draw({ atlas, tileRect(3, 3), kUvHero });
-		m_WorldLayer.Draw({ atlas, tileRect(7, 4), kUvSlime });
-		m_WorldLayer.Draw({ atlas, tileRect(8, 2), kUvSlime, { 255, 120, 120, 255 } });
-		m_WorldLayer.End(m_SpriteProgram.Handle(), m_TextureSampler.Handle());
+
+		m_Scene.EndLayers(width, height, m_SpriteProgram.Handle(), m_TextureSampler.Handle());
 	}
 
 	void App::Stop()

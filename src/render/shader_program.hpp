@@ -20,6 +20,8 @@ namespace render {
 
 		static const char* PlatformDirectory();
 
+		static const bgfx::ShaderHandle loadShader(const std::string& name);
+		
 		bgfx::ProgramHandle Handle() const { return m_Handle; }
 		bool IsValid() const { return bgfx::isValid(m_Handle); }
 

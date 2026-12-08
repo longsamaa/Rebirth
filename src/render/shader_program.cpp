@@ -9,31 +9,27 @@
 #include <utility>
 
 namespace render {
+	const	bgfx::ShaderHandle ShaderProgram::loadShader(const std::string& name)
+	{
+		const std::string path = core::AssetPath(
+			std::string("shaders/bin/") + ShaderProgram::PlatformDirectory() + "/" + name + ".sc.bin");
+		const std::vector<uint8_t> bytes = core::ReadFileBytes(path);
 
-	namespace {
-		bgfx::ShaderHandle loadShader(const std::string& name)
-		{
-			const std::string path = core::AssetPath(
-				std::string("shaders/bin/") + ShaderProgram::PlatformDirectory() + "/" + name + ".sc.bin");
-			const std::vector<uint8_t> bytes = core::ReadFileBytes(path);
+		const bgfx::Memory* mem = bgfx::alloc(static_cast<uint32_t>(bytes.size() + 1));
+		std::memcpy(mem->data, bytes.data(), bytes.size());
+		mem->data[bytes.size()] = '\0';
 
-			const bgfx::Memory* mem = bgfx::alloc(static_cast<uint32_t>(bytes.size() + 1));
-			std::memcpy(mem->data, bytes.data(), bytes.size());
-			mem->data[bytes.size()] = '\0';
-
-			bgfx::ShaderHandle handle = bgfx::createShader(mem);
-			if (!bgfx::isValid(handle)) {
-				throw std::runtime_error("Cannot create shader: " + path);
-			}
-			bgfx::setName(handle, name.c_str());
-			return handle;
+		bgfx::ShaderHandle handle = bgfx::createShader(mem);
+		if (!bgfx::isValid(handle)) {
+			throw std::runtime_error("Cannot create shader: " + path);
 		}
+		bgfx::setName(handle, name.c_str());
+		return handle;
 	}
 
 	ShaderProgram::ShaderProgram(bgfx::ProgramHandle handle)
 		: m_Handle(handle)
-	{
-	}
+	{}
 
 	ShaderProgram::~ShaderProgram()
 	{
@@ -42,8 +38,7 @@ namespace render {
 
 	ShaderProgram::ShaderProgram(ShaderProgram&& other) noexcept
 		: m_Handle(std::exchange(other.m_Handle, bgfx::ProgramHandle{ bgfx::kInvalidHandle }))
-	{
-	}
+	{}
 
 	ShaderProgram& ShaderProgram::operator=(ShaderProgram&& other) noexcept
 	{
@@ -87,7 +82,8 @@ namespace render {
 		bgfx::ShaderHandle fs = BGFX_INVALID_HANDLE;
 		try {
 			fs = loadShader(fragmentName);
-		} catch (...) {
+		}
+		catch (...) {
 			bgfx::destroy(vs);
 			throw;
 		}
@@ -100,5 +96,4 @@ namespace render {
 		spdlog::info("Shader program loaded: {} + {} ({})", vertexName, fragmentName, PlatformDirectory());
 		return ShaderProgram(program);
 	}
-
 }

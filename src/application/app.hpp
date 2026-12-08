@@ -5,12 +5,11 @@
 
 #include "platform/sdl_context.hpp"
 #include "platform/window.hpp"
-#include "render/camera2d.hpp"
-#include "render/render_layer.hpp"
 #include "render/renderer.hpp"
 #include "render/shader_program.hpp"
 #include "render/texture.hpp"
 #include "render/uniform.hpp"
+#include "scene/scene.hpp"
 
 namespace application {
 	class App {
@@ -49,8 +48,7 @@ namespace application {
 		render::ShaderProgram m_SpriteProgram;
 		render::Uniform m_TextureSampler;
 		render::Texture m_TestAtlas;
-		render::Camera2D m_Camera;
-		render::RenderLayer m_WorldLayer;
+		scene::Scene m_Scene;
 		std::atomic<bool> m_Stop{ false };
 	};
 }

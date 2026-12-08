@@ -48,6 +48,8 @@ set(REBIRTH_SOURCES
     src/render/uniform.hpp
     src/render/camera2d.hpp
     src/render/camera2d.cpp
+    src/scene/scene.hpp
+    src/scene/scene.cpp
 )
 
 set(REBIRTH_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
