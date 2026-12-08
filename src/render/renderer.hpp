@@ -10,6 +10,8 @@ namespace render {
 
 	class Renderer {
 	public:
+		static constexpr uint16_t kMainView = 0;
+
 		explicit Renderer(const platform::Window& window);
 		~Renderer();
 

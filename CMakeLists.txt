@@ -30,17 +30,73 @@ set(REBIRTH_SOURCES
     src/main.cpp
     src/application/app.hpp
     src/application/app.cpp
+    src/core/file.hpp
+    src/core/file.cpp
     src/platform/sdl_context.hpp
     src/platform/sdl_context.cpp
     src/platform/window.hpp
     src/platform/window.cpp
     src/render/renderer.hpp
     src/render/renderer.cpp
+    src/render/draw_call.hpp
+    src/render/render_layer.hpp
+    src/render/render_layer.cpp
+    src/render/texture.hpp
+    src/render/texture.cpp
+    src/render/shader_program.hpp
+    src/render/shader_program.cpp
+    src/render/uniform.hpp
+    src/render/camera2d.hpp
+    src/render/camera2d.cpp
 )
 
+set(REBIRTH_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+set(REBIRTH_SHADER_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/shaders")
+set(REBIRTH_SHADER_OUT_DIR "${REBIRTH_ASSET_DIR}/shaders/bin")
+set(REBIRTH_VARYING_DEF "${REBIRTH_SHADER_SRC_DIR}/varying.def.sc")
+
+set(REBIRTH_VERTEX_SHADERS
+    ${REBIRTH_SHADER_SRC_DIR}/vs_sprite.sc
+)
+
+set(REBIRTH_FRAGMENT_SHADERS
+    ${REBIRTH_SHADER_SRC_DIR}/fs_sprite.sc
+)
+
+if(NOT COMMAND bgfx_compile_shaders)
+    message(FATAL_ERROR "bgfx_compile_shaders not found: install bgfx with the 'tools' feature for the host triplet")
+endif()
+
+bgfx_compile_shaders(
+    TYPE VERTEX
+    SHADERS ${REBIRTH_VERTEX_SHADERS}
+    VARYING_DEF ${REBIRTH_VARYING_DEF}
+    OUTPUT_DIR ${REBIRTH_SHADER_OUT_DIR}
+    OUT_FILES_VAR REBIRTH_VERTEX_SHADER_BINS
+)
+
+bgfx_compile_shaders(
+    TYPE FRAGMENT
+    SHADERS ${REBIRTH_FRAGMENT_SHADERS}
+    VARYING_DEF ${REBIRTH_VARYING_DEF}
+    OUTPUT_DIR ${REBIRTH_SHADER_OUT_DIR}
+    OUT_FILES_VAR REBIRTH_FRAGMENT_SHADER_BINS
+)
+
+add_custom_target(rebirth_shaders ALL
+    DEPENDS ${REBIRTH_VERTEX_SHADER_BINS} ${REBIRTH_FRAGMENT_SHADER_BINS}
+    SOURCES ${REBIRTH_VERTEX_SHADERS} ${REBIRTH_FRAGMENT_SHADERS} ${REBIRTH_VARYING_DEF}
+)
+source_group("shaders" FILES ${REBIRTH_VERTEX_SHADERS} ${REBIRTH_FRAGMENT_SHADERS} ${REBIRTH_VARYING_DEF})
+
 add_executable(rebirth ${REBIRTH_SOURCES})
+add_dependencies(rebirth rebirth_shaders)
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/src PREFIX "src" FILES ${REBIRTH_SOURCES})
+
+target_compile_definitions(rebirth PRIVATE
+    REBIRTH_ASSET_DIR="${REBIRTH_ASSET_DIR}"
+)
 
 target_include_directories(rebirth PRIVATE
     src
@@ -52,6 +108,7 @@ target_link_libraries(rebirth PRIVATE
     bgfx::bgfx
     bgfx::bx
     bgfx::bimg
+    bgfx::bimg_decode
     SDL3::SDL3
     imgui::imgui
     EnTT::EnTT

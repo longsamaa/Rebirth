@@ -11,7 +11,6 @@
 namespace render {
 
 	namespace {
-		constexpr bgfx::ViewId kMainView = 0;
 		constexpr uint32_t kClearColor = 0x1e1e2eff;
 	}
 

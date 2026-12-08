@@ -1,5 +1,7 @@
 #include "application/app.hpp"
 
+#include "core/file.hpp"
+
 #include <SDL3/SDL.h>
 
 #include <cassert>
@@ -11,6 +13,21 @@ namespace application {
 		constexpr const char* kWindowTitle = "Rebirth";
 		constexpr int kWindowWidth = 1280;
 		constexpr int kWindowHeight = 720;
+
+		constexpr float kTileSize = 16.0f;
+		constexpr float kCameraZoom = 4.0f;
+		constexpr int kMapWidth = 12;
+		constexpr int kMapHeight = 8;
+
+		constexpr render::Rectf kUvFloor{ 0.0f, 0.0f, 0.5f, 0.5f };
+		constexpr render::Rectf kUvWall{ 0.5f, 0.0f, 0.5f, 0.5f };
+		constexpr render::Rectf kUvHero{ 0.0f, 0.5f, 0.5f, 0.5f };
+		constexpr render::Rectf kUvSlime{ 0.5f, 0.5f, 0.5f, 0.5f };
+
+		render::Rectf tileRect(int gx, int gy)
+		{
+			return { static_cast<float>(gx) * kTileSize, static_cast<float>(gy) * kTileSize, kTileSize, kTileSize };
+		}
 	}
 
 	App* App::s_instance = nullptr;
@@ -33,7 +50,12 @@ namespace application {
 		, m_Sdl(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)
 		, m_Window(kWindowTitle, kWindowWidth, kWindowHeight)
 		, m_Renderer(m_Window)
+		, m_SpriteProgram(render::ShaderProgram::Load("vs_sprite", "fs_sprite"))
+		, m_TextureSampler("s_texColor", bgfx::UniformType::Sampler)
+		, m_TestAtlas(render::Texture::LoadFromFile(core::AssetPath("textures/test_atlas.png")))
+		, m_WorldLayer(render::Renderer::kMainView)
 	{
+		m_Camera.SetZoom(kCameraZoom);
 	}
 
 	App::~App() = default;
@@ -52,8 +74,32 @@ namespace application {
 			//loop
 			PollEvents();
 			m_Renderer.BeginFrame();
+			DrawTestScene();
 			m_Renderer.EndFrame();
 		}
+	}
+
+	void App::DrawTestScene()
+	{
+		const uint32_t width = m_Renderer.Width();
+		const uint32_t height = m_Renderer.Height();
+
+		m_Camera.CenterOn(kMapWidth * kTileSize * 0.5f, kMapHeight * kTileSize * 0.5f, width, height);
+		m_Camera.Apply(render::Renderer::kMainView, width, height);
+
+		const bgfx::TextureHandle atlas = m_TestAtlas.Handle();
+
+		m_WorldLayer.Begin();
+		for (int y = 0; y < kMapHeight; ++y) {
+			for (int x = 0; x < kMapWidth; ++x) {
+				const bool isWall = x == 0 || y == 0 || x == kMapWidth - 1 || y == kMapHeight - 1;
+				m_WorldLayer.Draw({ atlas, tileRect(x, y), isWall ? kUvWall : kUvFloor });
+			}
+		}
+		m_WorldLayer.Draw({ atlas, tileRect(3, 3), kUvHero });
+		m_WorldLayer.Draw({ atlas, tileRect(7, 4), kUvSlime });
+		m_WorldLayer.Draw({ atlas, tileRect(8, 2), kUvSlime, { 255, 120, 120, 255 } });
+		m_WorldLayer.End(m_SpriteProgram.Handle(), m_TextureSampler.Handle());
 	}
 
 	void App::Stop()
