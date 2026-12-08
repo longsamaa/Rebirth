@@ -5,8 +5,9 @@ if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
         CACHE STRING "vcpkg toolchain file")
 endif()
 
-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/vcpkg/scripts/buildsystems/vcpkg.cmake")
-    message(FATAL_ERROR "vcpkg submodule missing. Run: git submodule update --init --recursive")
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/vcpkg/scripts/buildsystems/vcpkg.cmake"
+   OR NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/external/cute_headers/cute_aseprite.h")
+    message(FATAL_ERROR "Submodules missing. Run: git submodule update --init --recursive")
 endif()
 
 project(Rebirth VERSION 0.1.0 LANGUAGES C CXX)
@@ -48,6 +49,11 @@ set(REBIRTH_SOURCES
     src/render/uniform.hpp
     src/render/camera2d.hpp
     src/render/camera2d.cpp
+    src/render/sprite_sheet.hpp
+    src/render/sprite_sheet.cpp
+    src/render/sprite_animator.hpp
+    src/render/sprite_animator.cpp
+    src/third_party/cute_aseprite_impl.cpp
     src/scene/scene.hpp
     src/scene/scene.cpp
 )
@@ -102,9 +108,19 @@ target_compile_definitions(rebirth PRIVATE
 
 target_include_directories(rebirth PRIVATE
     src
+)
+
+target_include_directories(rebirth SYSTEM PRIVATE
     ${Stb_INCLUDE_DIR}
     ${MINIAUDIO_INCLUDE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/cute_headers
 )
+
+if(MSVC)
+    set_source_files_properties(src/third_party/cute_aseprite_impl.cpp PROPERTIES COMPILE_OPTIONS "/W0")
+else()
+    set_source_files_properties(src/third_party/cute_aseprite_impl.cpp PROPERTIES COMPILE_OPTIONS "-w")
+endif()
 
 target_link_libraries(rebirth PRIVATE
     bgfx::bgfx

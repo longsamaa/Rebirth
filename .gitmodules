@@ -1,3 +1,6 @@
 [submodule "external/vcpkg"]
 	path = external/vcpkg
 	url = https://github.com/microsoft/vcpkg.git
+[submodule "external/cute_headers"]
+	path = external/cute_headers
+	url = https://github.com/RandyGaul/cute_headers.git

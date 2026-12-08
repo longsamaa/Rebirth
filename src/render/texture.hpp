@@ -18,6 +18,8 @@ namespace render {
 		Texture& operator=(Texture&& other) noexcept;
 
 		static Texture LoadFromFile(const std::string& path, uint64_t flags = BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP);
+		static Texture CreateRgba8(uint32_t width, uint32_t height, const void* pixels, const std::string& name,
+			uint64_t flags = BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP);
 
 		bgfx::TextureHandle Handle() const { return m_Handle; }
 		uint32_t Width() const { return m_Width; }

@@ -85,4 +85,17 @@ namespace render {
 		return Texture(handle, width, height);
 	}
 
+	Texture Texture::CreateRgba8(uint32_t width, uint32_t height, const void* pixels, const std::string& name, uint64_t flags)
+	{
+		const bgfx::Memory* mem = bgfx::copy(pixels, width * height * 4);
+		bgfx::TextureHandle handle = bgfx::createTexture2D(
+			static_cast<uint16_t>(width), static_cast<uint16_t>(height),
+			false, 1, bgfx::TextureFormat::RGBA8, flags, mem);
+		if (!bgfx::isValid(handle)) {
+			throw std::runtime_error("Cannot create texture: " + name);
+		}
+		bgfx::setName(handle, name.c_str());
+		return Texture(handle, width, height);
+	}
+
 }

@@ -56,8 +56,11 @@ namespace application {
 		, m_SpriteProgram(render::ShaderProgram::Load("vs_sprite", "fs_sprite"))
 		, m_TextureSampler("s_texColor", bgfx::UniformType::Sampler)
 		, m_TestAtlas(render::Texture::LoadFromFile(core::AssetPath("textures/test_atlas.png")))
+		, m_SlimeSheet(render::SpriteSheet::LoadAseprite(core::AssetPath("sprites/slime.aseprite")))
+		, m_SlimeAnimator(m_SlimeSheet)
 		, m_Scene(render::Renderer::kMainView)
 	{
+		m_SlimeAnimator.Play("idle");
 		m_Scene.AddLayer("floor");
 		m_Scene.AddLayer("units");
 		m_Scene.GetCamera().SetZoom(kCameraZoom);
@@ -74,14 +77,25 @@ namespace application {
 	void App::Run()
 	{
 		m_Stop = false;
+		uint64_t lastTicks = SDL_GetTicksNS();
 		while (!m_Stop)
 		{
 			//loop
+			const uint64_t nowTicks = SDL_GetTicksNS();
+			const float deltaSeconds = static_cast<float>(nowTicks - lastTicks) / 1e9f;
+			lastTicks = nowTicks;
+
 			PollEvents();
+			Update(deltaSeconds);
 			m_Renderer.BeginFrame();
 			DrawTestScene();
 			m_Renderer.EndFrame();
 		}
+	}
+
+	void App::Update(float deltaSeconds)
+	{
+		m_SlimeAnimator.Update(deltaSeconds);
 	}
 
 	void App::DrawTestScene()
@@ -100,6 +114,7 @@ namespace application {
 		units.Draw({ atlas, tileRect(3, 3), kUvHero });
 		units.Draw({ atlas, tileRect(7, 4), kUvSlime });
 		units.Draw({ atlas, tileRect(8, 2), kUvSlime, { 255, 120, 120, 255 } });
+		units.Draw({ m_SlimeAnimator.TextureHandle(), tileRect(5, 5), m_SlimeAnimator.CurrentUv() });
 
 		for (int y = 0; y < kMapHeight; ++y) {
 			for (int x = 0; x < kMapWidth; ++x) {
@@ -127,6 +142,10 @@ namespace application {
 			case SDL_EVENT_KEY_DOWN:
 				if (event.key.key == SDLK_ESCAPE) {
 					Stop();
+				} else if (event.key.key == SDLK_1) {
+					m_SlimeAnimator.Play("idle");
+				} else if (event.key.key == SDLK_2) {
+					m_SlimeAnimator.Play("hit");
 				}
 				break;
 			case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
