@@ -7,7 +7,6 @@
 #include <string>
 
 namespace platform {
-
 #if defined(SDL_PLATFORM_LINUX)
 	namespace {
 		bool isWayland()
@@ -19,7 +18,7 @@ namespace platform {
 #endif
 
 	Window::Window(const char* title, int width, int height)
-		: m_Window(SDL_CreateWindow(title, width, height, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY))
+		: m_Window(SDL_CreateWindow(title, width, height, SDL_WINDOW_HIGH_PIXEL_DENSITY))
 	{
 		if (m_Window == nullptr) {
 			throw std::runtime_error(std::string("SDL_CreateWindow failed: ") + SDL_GetError());
@@ -86,4 +85,8 @@ namespace platform {
 		return h;
 	}
 
+	SDL_Window* Window::Handle() const
+	{
+		return m_Window;
+	}
 }

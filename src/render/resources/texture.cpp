@@ -1,4 +1,4 @@
-#include "render/texture.hpp"
+#include "render/resources/texture.hpp"
 
 #include "core/file.hpp"
 
@@ -11,7 +11,6 @@
 #include <utility>
 
 namespace render {
-
 	namespace {
 		bx::AllocatorI* imageAllocator()
 		{
@@ -24,8 +23,7 @@ namespace render {
 		: m_Handle(handle)
 		, m_Width(width)
 		, m_Height(height)
-	{
-	}
+	{}
 
 	Texture::~Texture()
 	{
@@ -36,8 +34,7 @@ namespace render {
 		: m_Handle(std::exchange(other.m_Handle, bgfx::TextureHandle{ bgfx::kInvalidHandle }))
 		, m_Width(std::exchange(other.m_Width, 0u))
 		, m_Height(std::exchange(other.m_Height, 0u))
-	{
-	}
+	{}
 
 	Texture& Texture::operator=(Texture&& other) noexcept
 	{
@@ -98,4 +95,23 @@ namespace render {
 		return Texture(handle, width, height);
 	}
 
+	bgfx::TextureHandle Texture::Handle() const
+	{
+		return m_Handle;
+	}
+
+	uint32_t Texture::Width() const
+	{
+		return m_Width;
+	}
+
+	uint32_t Texture::Height() const
+	{
+		return m_Height;
+	}
+
+	bool Texture::IsValid() const
+	{
+		return bgfx::isValid(m_Handle);
+	}
 }

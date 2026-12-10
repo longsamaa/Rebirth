@@ -7,11 +7,8 @@ namespace platform {
 }
 
 namespace render {
-
 	class Renderer {
 	public:
-		static constexpr uint16_t kMainView = 0;
-
 		explicit Renderer(const platform::Window& window);
 		~Renderer();
 
@@ -24,13 +21,14 @@ namespace render {
 		void BeginFrame();
 		void EndFrame();
 
-		uint32_t Width() const { return m_Width; }
-		uint32_t Height() const { return m_Height; }
+		uint32_t Width() const;
+		uint32_t Height() const;
 
 	private:
+		static constexpr uint16_t kClearView = 0;
+
 		uint32_t m_Width = 0;
 		uint32_t m_Height = 0;
 		uint32_t m_ResetFlags = 0;
 	};
-
 }

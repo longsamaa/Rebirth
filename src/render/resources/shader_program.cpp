@@ -1,4 +1,4 @@
-#include "render/shader_program.hpp"
+#include "render/resources/shader_program.hpp"
 
 #include "core/file.hpp"
 
@@ -95,5 +95,15 @@ namespace render {
 
 		spdlog::info("Shader program loaded: {} + {} ({})", vertexName, fragmentName, PlatformDirectory());
 		return ShaderProgram(program);
+	}
+
+	bgfx::ProgramHandle ShaderProgram::Handle() const
+	{
+		return m_Handle;
+	}
+
+	bool ShaderProgram::IsValid() const
+	{
+		return bgfx::isValid(m_Handle);
 	}
 }

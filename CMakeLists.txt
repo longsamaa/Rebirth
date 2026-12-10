@@ -31,31 +31,44 @@ set(REBIRTH_SOURCES
     src/main.cpp
     src/application/app.hpp
     src/application/app.cpp
+    src/application/config.hpp
+    src/application/config.cpp
     src/core/file.hpp
     src/core/file.cpp
     src/platform/sdl_context.hpp
     src/platform/sdl_context.cpp
     src/platform/window.hpp
     src/platform/window.cpp
-    src/render/renderer.hpp
-    src/render/renderer.cpp
-    src/render/draw_call.hpp
-    src/render/render_layer.hpp
-    src/render/render_layer.cpp
-    src/render/texture.hpp
-    src/render/texture.cpp
-    src/render/shader_program.hpp
-    src/render/shader_program.cpp
-    src/render/uniform.hpp
-    src/render/camera2d.hpp
-    src/render/camera2d.cpp
-    src/render/sprite_sheet.hpp
-    src/render/sprite_sheet.cpp
-    src/render/sprite_animator.hpp
-    src/render/sprite_animator.cpp
+    src/render/core/renderer.hpp
+    src/render/core/renderer.cpp
+    src/render/batch/draw_call.hpp
+    src/render/batch/draw_call.cpp
+    src/render/batch/render_layer.hpp
+    src/render/batch/render_layer.cpp
+    src/render/resources/texture.hpp
+    src/render/resources/texture.cpp
+    src/render/resources/shader_program.hpp
+    src/render/resources/shader_program.cpp
+    src/render/resources/uniform.hpp
+    src/render/resources/uniform.cpp
+    src/render/batch/camera2d.hpp
+    src/render/batch/camera2d.cpp
+    src/render/sprite/sprite_sheet.hpp
+    src/render/sprite/sprite_sheet.cpp
+    src/render/sprite/sprite_animator.hpp
+    src/render/sprite/sprite_animator.cpp
+    src/render/sprite/tileset.hpp
+    src/render/sprite/tileset.cpp
     src/third_party/cute_aseprite_impl.cpp
+    src/resource/resource_manager.hpp
+    src/resource/resource_manager.cpp
     src/scene/scene.hpp
     src/scene/scene.cpp
+    src/scene/components.hpp
+    src/scene/systems/sprite_system.hpp
+    src/scene/systems/sprite_system.cpp
+    src/scene/systems/tilemap_system.hpp
+    src/scene/systems/tilemap_system.cpp
 )
 
 set(REBIRTH_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")

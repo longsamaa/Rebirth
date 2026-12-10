@@ -1,4 +1,4 @@
-#include "render/sprite_sheet.hpp"
+#include "render/sprite/sprite_sheet.hpp"
 
 #include "core/file.hpp"
 
@@ -12,7 +12,6 @@
 #include <stdexcept>
 
 namespace render {
-
 	namespace {
 		constexpr uint32_t kFramePadding = 1;
 
@@ -108,4 +107,33 @@ namespace render {
 		return nullptr;
 	}
 
+	bgfx::TextureHandle SpriteSheet::TextureHandle() const
+	{
+		return m_Texture.Handle();
+	}
+
+	uint32_t SpriteSheet::FrameWidth() const
+	{
+		return m_FrameWidth;
+	}
+
+	uint32_t SpriteSheet::FrameHeight() const
+	{
+		return m_FrameHeight;
+	}
+
+	size_t SpriteSheet::FrameCount() const
+	{
+		return m_Frames.size();
+	}
+
+	const SpriteFrame& SpriteSheet::Frame(size_t index) const
+	{
+		return m_Frames.at(index);
+	}
+
+	const std::vector<SpriteTag>& SpriteSheet::Tags() const
+	{
+		return m_Tags;
+	}
 }

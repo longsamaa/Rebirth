@@ -1,11 +1,10 @@
-#include "render/render_layer.hpp"
+#include "render/batch/render_layer.hpp"
 
 #include <spdlog/spdlog.h>
 
 #include <cassert>
 
 namespace render {
-
 	namespace {
 		constexpr uint32_t kVerticesPerQuad = 4;
 		constexpr uint32_t kIndicesPerQuad = 6;
@@ -29,7 +28,7 @@ namespace render {
 				.add(bgfx::Attrib::Color0, 4, bgfx::AttribType::Uint8, true)
 				.end();
 			return l;
-		}();
+			}();
 		return layout;
 	}
 
@@ -119,4 +118,18 @@ namespace render {
 		++m_SubmitCount;
 	}
 
+	bgfx::ViewId RenderLayer::View() const
+	{
+		return m_View;
+	}
+
+	size_t RenderLayer::CallCount() const
+	{
+		return m_Calls.size();
+	}
+
+	uint32_t RenderLayer::SubmitCount() const
+	{
+		return m_SubmitCount;
+	}
 }

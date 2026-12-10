@@ -1,7 +1,7 @@
 #pragma once
 
-#include "render/draw_call.hpp"
-#include "render/texture.hpp"
+#include "render/batch/draw_call.hpp"
+#include "render/resources/texture.hpp"
 
 #include <cstdint>
 #include <string>
@@ -9,7 +9,6 @@
 #include <vector>
 
 namespace render {
-
 	enum class AnimationDirection : uint8_t {
 		Forward,
 		Reverse,
@@ -39,14 +38,14 @@ namespace render {
 
 		static SpriteSheet LoadAseprite(const std::string& path);
 
-		bgfx::TextureHandle TextureHandle() const { return m_Texture.Handle(); }
-		uint32_t FrameWidth() const { return m_FrameWidth; }
-		uint32_t FrameHeight() const { return m_FrameHeight; }
+		bgfx::TextureHandle TextureHandle() const;
+		uint32_t FrameWidth() const;
+		uint32_t FrameHeight() const;
 
-		size_t FrameCount() const { return m_Frames.size(); }
-		const SpriteFrame& Frame(size_t index) const { return m_Frames.at(index); }
+		size_t FrameCount() const;
+		const SpriteFrame& Frame(size_t index) const;
 
-		const std::vector<SpriteTag>& Tags() const { return m_Tags; }
+		const std::vector<SpriteTag>& Tags() const;
 		const SpriteTag* FindTag(std::string_view name) const;
 
 	private:
@@ -56,5 +55,4 @@ namespace render {
 		std::vector<SpriteFrame> m_Frames;
 		std::vector<SpriteTag> m_Tags;
 	};
-
 }

@@ -3,7 +3,6 @@
 struct SDL_Window;
 
 namespace platform {
-
 	enum class NativeWindowType {
 		Default,
 		Wayland
@@ -19,7 +18,7 @@ namespace platform {
 		Window(Window&&) = delete;
 		Window& operator=(Window&&) = delete;
 
-		SDL_Window* Handle() const { return m_Window; }
+		SDL_Window* Handle() const;
 		void* NativeHandle() const;
 		void* NativeDisplay() const;
 		NativeWindowType NativeType() const;
@@ -30,5 +29,4 @@ namespace platform {
 	private:
 		SDL_Window* m_Window = nullptr;
 	};
-
 }

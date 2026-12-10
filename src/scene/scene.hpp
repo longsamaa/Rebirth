@@ -1,21 +1,22 @@
 #pragma once
 
-#include "render/camera2d.hpp"
-#include "render/render_layer.hpp"
-
+#include "render/batch/camera2d.hpp"
+#include "render/batch/render_layer.hpp"
 #include <bgfx/bgfx.h>
-
+#include <entt/entity/registry.hpp>
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
+#include <unordered_map>
 
 namespace scene {
-
 	class Scene {
 	public:
-		explicit Scene(bgfx::ViewId firstView = 0);
+		static constexpr bgfx::ViewId kFirstView = 1;
+
+		Scene();
 		~Scene();
 
 		Scene(const Scene&) = delete;
@@ -24,12 +25,16 @@ namespace scene {
 		Scene& operator=(Scene&&) = delete;
 
 		render::RenderLayer& AddLayer(const std::string& name);
-		render::RenderLayer* FindLayer(std::string_view name);
+		render::RenderLayer* FindLayer(const std::string& name);
 		render::RenderLayer& GetLayer(size_t index);
-		size_t LayerCount() const { return m_Layers.size(); }
+		render::RenderLayer& GetLayer(const std::string& name);
+		size_t LayerCount() const;
 
-		render::Camera2D& GetCamera() { return m_Camera; }
-		const render::Camera2D& GetCamera() const { return m_Camera; }
+		render::Camera2D& GetCamera();
+		const render::Camera2D& GetCamera() const;
+
+		entt::registry& GetRegistry();
+		const entt::registry& GetRegistry() const;
 
 		void BeginLayers();
 		void EndLayers(uint32_t viewportWidth, uint32_t viewportHeight,
@@ -40,10 +45,9 @@ namespace scene {
 			std::string name;
 			std::unique_ptr<render::RenderLayer> layer;
 		};
-
-		bgfx::ViewId m_FirstView;
 		std::vector<LayerEntry> m_Layers;
+		std::unordered_map<std::string, int> m_LayerNameToIndex;
 		render::Camera2D m_Camera;
+		entt::registry m_Registry;
 	};
-
 }

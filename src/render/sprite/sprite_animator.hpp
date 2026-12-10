@@ -1,13 +1,12 @@
 #pragma once
 
-#include "render/sprite_sheet.hpp"
+#include "render/sprite/sprite_sheet.hpp"
 
 #include <cstdint>
 #include <string>
 #include <string_view>
 
 namespace render {
-
 	class SpriteAnimator {
 	public:
 		SpriteAnimator() = default;
@@ -19,11 +18,15 @@ namespace render {
 		void PlayAll();
 		void Update(float deltaSeconds);
 
-		void SetSpeed(float speed) { m_Speed = speed; }
-		void SetPaused(bool paused) { m_Paused = paused; }
+		void SetSpeed(float speed);
+		void SetPaused(bool paused);
+		void SetLooping(bool looping);
 
-		uint32_t CurrentFrame() const { return m_Frame; }
-		const std::string& CurrentTag() const { return m_TagName; }
+		bool IsLooping() const;
+		bool IsFinished() const;
+
+		uint32_t CurrentFrame() const;
+		const std::string& CurrentTag() const;
 		const Rectf& CurrentUv() const;
 
 		bgfx::TextureHandle TextureHandle() const;
@@ -42,6 +45,7 @@ namespace render {
 		float m_ElapsedMs = 0.0f;
 		float m_Speed = 1.0f;
 		bool m_Paused = false;
+		bool m_Looping = true;
+		bool m_Finished = false;
 	};
-
 }

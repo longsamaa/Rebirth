@@ -1,4 +1,4 @@
-#include "render/renderer.hpp"
+#include "render/core/renderer.hpp"
 
 #include "platform/window.hpp"
 
@@ -9,7 +9,6 @@
 #include <stdexcept>
 
 namespace render {
-
 	namespace {
 		constexpr uint32_t kClearColor = 0x1e1e2eff;
 	}
@@ -41,8 +40,8 @@ namespace render {
 
 		spdlog::info("Renderer: {}", bgfx::getRendererName(bgfx::getRendererType()));
 
-		bgfx::setViewClear(kMainView, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, kClearColor, 1.0f, 0);
-		bgfx::setViewRect(kMainView, 0, 0, bgfx::BackbufferRatio::Equal);
+		bgfx::setViewClear(kClearView, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, kClearColor, 1.0f, 0);
+		bgfx::setViewRect(kClearView, 0, 0, bgfx::BackbufferRatio::Equal);
 	}
 
 	Renderer::~Renderer()
@@ -58,12 +57,12 @@ namespace render {
 		m_Width = width;
 		m_Height = height;
 		bgfx::reset(m_Width, m_Height, m_ResetFlags);
-		bgfx::setViewRect(kMainView, 0, 0, bgfx::BackbufferRatio::Equal);
+		bgfx::setViewRect(kClearView, 0, 0, bgfx::BackbufferRatio::Equal);
 	}
 
 	void Renderer::BeginFrame()
 	{
-		bgfx::touch(kMainView);
+		bgfx::touch(kClearView);
 	}
 
 	void Renderer::EndFrame()
@@ -71,4 +70,13 @@ namespace render {
 		bgfx::frame();
 	}
 
+	uint32_t Renderer::Width() const
+	{
+		return m_Width;
+	}
+
+	uint32_t Renderer::Height() const
+	{
+		return m_Height;
+	}
 }

@@ -6,7 +6,6 @@
 #include <string>
 
 namespace platform {
-
 	SdlContext::SdlContext(uint32_t flags)
 	{
 		if (!SDL_Init(flags)) {
@@ -18,5 +17,4 @@ namespace platform {
 	{
 		SDL_Quit();
 	}
-
 }

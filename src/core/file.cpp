@@ -9,7 +9,6 @@
 #endif
 
 namespace core {
-
 	std::vector<uint8_t> ReadFileBytes(const std::string& path)
 	{
 		std::ifstream file(path, std::ios::binary);
@@ -23,5 +22,4 @@ namespace core {
 	{
 		return std::string(REBIRTH_ASSET_DIR) + "/" + relative;
 	}
-
 }

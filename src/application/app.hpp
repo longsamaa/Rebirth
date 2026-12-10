@@ -2,15 +2,12 @@
 #ifndef _APP_H_
 #define _APP_H_
 #include <atomic>
-
+#include "config.hpp"
 #include "platform/sdl_context.hpp"
 #include "platform/window.hpp"
-#include "render/renderer.hpp"
-#include "render/shader_program.hpp"
-#include "render/sprite_animator.hpp"
-#include "render/sprite_sheet.hpp"
-#include "render/texture.hpp"
-#include "render/uniform.hpp"
+#include "render/core/renderer.hpp"
+#include "render/resources/shader_program.hpp"
+#include "render/resources/uniform.hpp"
 #include "scene/scene.hpp"
 
 namespace application {
@@ -29,8 +26,8 @@ namespace application {
 		void Run();
 		void Stop();
 
-		platform::Window& GetWindow() { return m_Window; }
-		render::Renderer& GetRenderer() { return m_Renderer; }
+		platform::Window& GetWindow();
+		render::Renderer& GetRenderer();
 
 	private:
 		struct InstanceGuard {
@@ -40,19 +37,16 @@ namespace application {
 
 		void PollEvents();
 		void Update(float deltaSeconds);
+		void CreateTestScene();
 		void DrawTestScene();
-
 		static App* s_instance;
-
+		AppConfig m_Config;
 		InstanceGuard m_Guard;
 		platform::SdlContext m_Sdl;
 		platform::Window m_Window;
 		render::Renderer m_Renderer;
 		render::ShaderProgram m_SpriteProgram;
 		render::Uniform m_TextureSampler;
-		render::Texture m_TestAtlas;
-		render::SpriteSheet m_SlimeSheet;
-		render::SpriteAnimator m_SlimeAnimator;
 		scene::Scene m_Scene;
 		std::atomic<bool> m_Stop{ false };
 	};

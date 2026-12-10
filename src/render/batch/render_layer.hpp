@@ -1,27 +1,23 @@
 #pragma once
 
-#include "render/draw_call.hpp"
+#include "render/batch/draw_call.hpp"
 
 #include <bgfx/bgfx.h>
 
 #include <vector>
 
 namespace render {
-
 	class RenderLayer {
 	public:
 		explicit RenderLayer(bgfx::ViewId view);
-
 		RenderLayer(const RenderLayer&) = delete;
 		RenderLayer& operator=(const RenderLayer&) = delete;
-
 		void Begin();
 		void Draw(const DrawCall& call);
 		void End(bgfx::ProgramHandle program, bgfx::UniformHandle textureSampler);
-
-		bgfx::ViewId View() const { return m_View; }
-		size_t CallCount() const { return m_Calls.size(); }
-		uint32_t SubmitCount() const { return m_SubmitCount; }
+		bgfx::ViewId View() const;
+		size_t CallCount() const;
+		uint32_t SubmitCount() const;
 
 	private:
 		struct Vertex {
@@ -42,5 +38,4 @@ namespace render {
 		uint32_t m_SubmitCount = 0;
 		bool m_Begun = false;
 	};
-
 }
