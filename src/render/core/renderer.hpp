@@ -1,5 +1,11 @@
 #pragma once
 
+#include "render/core/bgfx_context.hpp"
+#include "render/resources/shader_program.hpp"
+#include "render/resources/uniform.hpp"
+
+#include <bgfx/bgfx.h>
+
 #include <cstdint>
 
 namespace platform {
@@ -24,11 +30,17 @@ namespace render {
 		uint32_t Width() const;
 		uint32_t Height() const;
 
+		bgfx::ProgramHandle SpriteProgram() const;
+		bgfx::UniformHandle TextureSampler() const;
+
 	private:
 		static constexpr uint16_t kClearView = 0;
 
 		uint32_t m_Width = 0;
 		uint32_t m_Height = 0;
 		uint32_t m_ResetFlags = 0;
+		BgfxContext m_Context;
+		ShaderProgram m_SpriteProgram;
+		Uniform m_TextureSampler;
 	};
 }

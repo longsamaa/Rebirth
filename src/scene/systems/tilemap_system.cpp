@@ -15,23 +15,23 @@ namespace scene {
 			uint32_t last = 0;
 		};
 
-		TileRange visibleRange(float viewMin, float viewMax, float origin, float tileSize, uint32_t count)
+		TileRange visibleRange(const float& viewMin, const float& viewMax, const float& origin, const float& tileSize, const uint32_t& count)
 		{
 			const float first = std::floor((viewMin - origin) / tileSize);
 			const float last = std::ceil((viewMax - origin) / tileSize);
 			const float maxIndex = static_cast<float>(count);
 			return { static_cast<uint32_t>(std::clamp(first, 0.0f, maxIndex)),
-			         static_cast<uint32_t>(std::clamp(last, 0.0f, maxIndex)) };
+					 static_cast<uint32_t>(std::clamp(last, 0.0f, maxIndex)) };
 		}
 	}
 
-	void DrawTilemaps(entt::registry& registry, Scene& scene, uint32_t viewportWidth, uint32_t viewportHeight)
+	void DrawTilemaps(entt::registry& registry, Scene& scene, const uint32_t& viewportWidth, const uint32_t& viewportHeight)
 	{
-		const render::Camera2D& camera = scene.GetCamera();
-		const float viewLeft = camera.X();
-		const float viewTop = camera.Y();
-		const float viewRight = viewLeft + static_cast<float>(viewportWidth) / camera.Zoom();
-		const float viewBottom = viewTop + static_cast<float>(viewportHeight) / camera.Zoom();
+		const render::Rectf visible = scene.GetCamera().VisibleRect(viewportWidth, viewportHeight);
+		const float viewLeft = visible.x;
+		const float viewTop = visible.y;
+		const float viewRight = visible.x + visible.w;
+		const float viewBottom = visible.y + visible.h;
 
 		registry.view<const Transform, const Tilemap>().each(
 			[&](const Transform& transform, const Tilemap& tilemap) {
@@ -41,8 +41,10 @@ namespace scene {
 					return;
 				}
 
-				const TileRange cols = visibleRange(viewLeft, viewRight, transform.x, tilemap.tileSize, tilemap.width);
-				const TileRange rows = visibleRange(viewTop, viewBottom, transform.y, tilemap.tileSize, tilemap.height);
+				const float originX = transform.x - tilemap.anchorX;
+				const float originY = transform.y - tilemap.anchorY;
+				const TileRange cols = visibleRange(viewLeft, viewRight, originX, tilemap.tileSize, tilemap.width);
+				const TileRange rows = visibleRange(viewTop, viewBottom, originY, tilemap.tileSize, tilemap.height);
 				render::RenderLayer& layer = scene.GetLayer(tilemap.layer);
 				const bgfx::TextureHandle texture = tileset->Texture();
 
@@ -52,9 +54,9 @@ namespace scene {
 						if (tile == Tilemap::kEmptyTile || !tileset->Contains(tile)) {
 							continue;
 						}
-						const render::Rectf dst{ transform.x + static_cast<float>(x) * tilemap.tileSize,
-						                         transform.y + static_cast<float>(y) * tilemap.tileSize,
-						                         tilemap.tileSize, tilemap.tileSize };
+						const render::Rectf dst{ originX + static_cast<float>(x) * tilemap.tileSize,
+												 originY + static_cast<float>(y) * tilemap.tileSize,
+												 tilemap.tileSize, tilemap.tileSize };
 						layer.Draw({ texture, dst, tileset->Uv(tile) });
 					}
 				}

@@ -14,7 +14,7 @@ namespace render {
 		Tileset() = default;
 		Tileset(bgfx::TextureHandle texture, std::vector<Rectf> uvs);
 
-		static Tileset FromGrid(bgfx::TextureHandle texture, uint32_t columns, uint32_t rows);
+		static Tileset FromGrid(bgfx::TextureHandle texture, const uint32_t& columns, const uint32_t& rows);
 
 		bgfx::TextureHandle Texture() const;
 		size_t TileCount() const;

@@ -39,6 +39,8 @@ set(REBIRTH_SOURCES
     src/platform/sdl_context.cpp
     src/platform/window.hpp
     src/platform/window.cpp
+    src/render/core/bgfx_context.hpp
+    src/render/core/bgfx_context.cpp
     src/render/core/renderer.hpp
     src/render/core/renderer.cpp
     src/render/batch/draw_call.hpp
@@ -64,6 +66,10 @@ set(REBIRTH_SOURCES
     src/resource/resource_manager.cpp
     src/scene/scene.hpp
     src/scene/scene.cpp
+    src/scene/scene_manager.hpp
+    src/scene/scene_manager.cpp
+    src/scene/scenes/test_scene.hpp
+    src/scene/scenes/test_scene.cpp
     src/scene/components.hpp
     src/scene/systems/sprite_system.hpp
     src/scene/systems/sprite_system.cpp

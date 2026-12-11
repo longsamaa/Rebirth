@@ -12,12 +12,6 @@ namespace render {
 		m_Y = y;
 	}
 
-	void Camera2D::CenterOn(float x, float y, uint32_t viewportWidth, uint32_t viewportHeight)
-	{
-		m_X = x - static_cast<float>(viewportWidth) / m_Zoom * 0.5f;
-		m_Y = y - static_cast<float>(viewportHeight) / m_Zoom * 0.5f;
-	}
-
 	void Camera2D::SetZoom(float zoom)
 	{
 		m_Zoom = std::max(zoom, 0.01f);
@@ -38,6 +32,13 @@ namespace render {
 		return m_Zoom;
 	}
 
+	Rectf Camera2D::VisibleRect(uint32_t viewportWidth, uint32_t viewportHeight) const
+	{
+		const float width = static_cast<float>(viewportWidth) / m_Zoom;
+		const float height = static_cast<float>(viewportHeight) / m_Zoom;
+		return { m_X - width * 0.5f, m_Y - height * 0.5f, width, height };
+	}
+
 	const float* Camera2D::View() const
 	{
 		return m_View;
@@ -50,12 +51,11 @@ namespace render {
 
 	void Camera2D::UpdateMatrices(uint32_t viewportWidth, uint32_t viewportHeight)
 	{
-		const float snappedX = std::round(m_X * m_Zoom) / m_Zoom;
-		const float snappedY = std::round(m_Y * m_Zoom) / m_Zoom;
-		bx::mtxTranslate(m_View, -snappedX, -snappedY, 0.0f);
-		const float width = static_cast<float>(viewportWidth) / m_Zoom;
-		const float height = static_cast<float>(viewportHeight) / m_Zoom;
-		bx::mtxOrtho(m_Proj, 0.0f, width, height, 0.0f, -1.0f, 1.0f, 0.0f, bgfx::getCaps()->homogeneousDepth);
+		const Rectf visible = VisibleRect(viewportWidth, viewportHeight);
+		const float snappedLeft = std::round(visible.x * m_Zoom) / m_Zoom;
+		const float snappedTop = std::round(visible.y * m_Zoom) / m_Zoom;
+		bx::mtxTranslate(m_View, -snappedLeft, -snappedTop, 0.0f);
+		bx::mtxOrtho(m_Proj, 0.0f, visible.w, visible.h, 0.0f, -1.0f, 1.0f, 0.0f, bgfx::getCaps()->homogeneousDepth);
 	}
 
 	void Camera2D::Apply(bgfx::ViewId view) const

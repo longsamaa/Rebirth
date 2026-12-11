@@ -6,9 +6,7 @@
 #include "platform/sdl_context.hpp"
 #include "platform/window.hpp"
 #include "render/core/renderer.hpp"
-#include "render/resources/shader_program.hpp"
-#include "render/resources/uniform.hpp"
-#include "scene/scene.hpp"
+#include "scene/scene_manager.hpp"
 
 namespace application {
 	class App {
@@ -28,6 +26,7 @@ namespace application {
 
 		platform::Window& GetWindow();
 		render::Renderer& GetRenderer();
+		scene::SceneManager& GetScenes();
 
 	private:
 		struct InstanceGuard {
@@ -36,18 +35,13 @@ namespace application {
 		};
 
 		void PollEvents();
-		void Update(float deltaSeconds);
-		void CreateTestScene();
-		void DrawTestScene();
 		static App* s_instance;
 		AppConfig m_Config;
 		InstanceGuard m_Guard;
 		platform::SdlContext m_Sdl;
 		platform::Window m_Window;
 		render::Renderer m_Renderer;
-		render::ShaderProgram m_SpriteProgram;
-		render::Uniform m_TextureSampler;
-		scene::Scene m_Scene;
+		scene::SceneManager m_SceneManager;
 		std::atomic<bool> m_Stop{ false };
 	};
 }

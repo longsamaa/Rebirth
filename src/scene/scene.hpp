@@ -11,13 +11,17 @@
 #include <vector>
 #include <unordered_map>
 
+namespace render {
+	class Renderer;
+}
+
 namespace scene {
 	class Scene {
 	public:
 		static constexpr bgfx::ViewId kFirstView = 1;
 
 		Scene();
-		~Scene();
+		virtual ~Scene();
 
 		Scene(const Scene&) = delete;
 		Scene& operator=(const Scene&) = delete;
@@ -36,6 +40,15 @@ namespace scene {
 		entt::registry& GetRegistry();
 		const entt::registry& GetRegistry() const;
 
+		virtual void OnEnter();
+		virtual void OnExit();
+		virtual void OnPause();
+		virtual void OnResume();
+
+		virtual void Update(float deltaSeconds);
+		virtual void Render(const render::Renderer& renderer);
+
+	protected:
 		void BeginLayers();
 		void EndLayers(uint32_t viewportWidth, uint32_t viewportHeight,
 			bgfx::ProgramHandle program, bgfx::UniformHandle textureSampler);

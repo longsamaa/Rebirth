@@ -1,5 +1,7 @@
 #pragma once
 
+#include "render/batch/draw_call.hpp"
+
 #include <bgfx/bgfx.h>
 
 #include <cstdint>
@@ -8,12 +10,13 @@ namespace render {
 	class Camera2D {
 	public:
 		void SetPosition(float x, float y);
-		void CenterOn(float x, float y, uint32_t viewportWidth, uint32_t viewportHeight);
 		void SetZoom(float zoom);
 
 		float X() const;
 		float Y() const;
 		float Zoom() const;
+
+		Rectf VisibleRect(uint32_t viewportWidth, uint32_t viewportHeight) const;
 
 		const float* View() const;
 		const float* Proj() const;

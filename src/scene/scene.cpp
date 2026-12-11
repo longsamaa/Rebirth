@@ -1,4 +1,7 @@
 #include "scene/scene.hpp"
+#include "render/core/renderer.hpp"
+#include "scene/systems/sprite_system.hpp"
+#include "scene/systems/tilemap_system.hpp"
 #include <iostream>
 #include <stdexcept>
 
@@ -43,6 +46,35 @@ namespace scene {
 	render::RenderLayer& Scene::GetLayer(size_t index)
 	{
 		return *m_Layers.at(index).layer;
+	}
+
+	void Scene::OnEnter()
+	{
+		int a = 3;
+	}
+
+	void Scene::OnExit()
+	{}
+
+	void Scene::OnPause()
+	{}
+
+	void Scene::OnResume()
+	{}
+
+	void Scene::Update(float deltaSeconds)
+	{
+		UpdateAnimators(m_Registry, deltaSeconds);
+	}
+
+	void Scene::Render(const render::Renderer& renderer)
+	{
+		const uint32_t width = renderer.Width();
+		const uint32_t height = renderer.Height();
+		BeginLayers();
+		DrawTilemaps(m_Registry, *this, width, height);
+		DrawSprites(m_Registry, *this);
+		EndLayers(width, height, renderer.SpriteProgram(), renderer.TextureSampler());
 	}
 
 	void Scene::BeginLayers()

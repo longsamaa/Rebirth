@@ -6,6 +6,5 @@
 
 namespace scene {
 	class Scene;
-
-	void DrawTilemaps(entt::registry& registry, Scene& scene, uint32_t viewportWidth, uint32_t viewportHeight);
+	void DrawTilemaps(entt::registry& registry, Scene& scene, const uint32_t& viewportWidth, const uint32_t& viewportHeight);
 }

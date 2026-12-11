@@ -9,7 +9,7 @@ namespace render {
 		, m_Uvs(std::move(uvs))
 	{}
 
-	Tileset Tileset::FromGrid(bgfx::TextureHandle texture, uint32_t columns, uint32_t rows)
+	Tileset Tileset::FromGrid(bgfx::TextureHandle texture, const uint32_t& columns, const uint32_t& rows)
 	{
 		if (columns == 0 || rows == 0) {
 			throw std::invalid_argument("Tileset grid must have at least one column and one row");
@@ -20,9 +20,9 @@ namespace render {
 
 		std::vector<Rectf> uvs;
 		uvs.reserve(static_cast<size_t>(columns) * rows);
-		for (uint32_t row = 0; row < rows; ++row) {
-			for (uint32_t column = 0; column < columns; ++column) {
-				uvs.push_back({ static_cast<float>(column) * cellW, static_cast<float>(row) * cellH, cellW, cellH });
+		for (uint32_t y = 0; y < rows; ++y) {
+			for (uint32_t x = 0; x < columns; ++x) {
+				uvs.push_back({ static_cast<float>(x) * cellW, static_cast<float>(y) * cellH, cellW, cellH });
 			}
 		}
 		return Tileset(texture, std::move(uvs));
